@@ -24,15 +24,21 @@ export function RotationsScreen() {
     );
   return (
     <section className="screen">
-      <h1>{t('rotations.title')}</h1>
-      <p className="lead">{t('rotations.intro')}</p>
-      <div className="screen-tools">
-        <ScienceToggle />
-        <Link to="/report" className="btn btn-secondary report-link"><Printer size={20} aria-hidden /> {t('report.button')}</Link>
+      <div className="page-head">
+        <div className="page-head-text">
+          <h1>{t('rotations.title')}</h1>
+          <p className="lead">{t('rotations.intro')}</p>
+        </div>
+        <div className="screen-tools">
+          <ScienceToggle />
+          <Link to="/report" className="btn btn-secondary report-link">
+            <Printer size={18} aria-hidden /> {t('report.button')}
+          </Link>
+        </div>
       </div>
+
       <CaseStudyNote />
 
-      {/* Collapsed to one line so the first rotation card shows on the first phone screen. */}
       <details className="card weights-card disclosure">
         <summary>
           <span className="weights-line">
@@ -52,7 +58,9 @@ export function RotationsScreen() {
         <p className="small">{t('rotations.weightsHint')}</p>
         <PriorityPicker value={r.farm.priorities} onChange={r.setPriorities} />
         {r.farm.priorities.length === 0 && <p className="small">{t('rotations.noPriorities')}</p>}
-        <p className="small"><JudgmentFlag reason={t('rotations.marketNote')} /></p>
+        <p className="small" style={{ marginTop: 10, marginBottom: 0 }}>
+          <JudgmentFlag reason={t('rotations.marketNote')} />
+        </p>
       </details>
 
       {r.isLoading && <p className="card light" role="status">{t('rotations.loading')}</p>}
@@ -60,15 +68,25 @@ export function RotationsScreen() {
         <>
           <ErrorText>{t('season.error')}</ErrorText>
           <button className="btn btn-secondary" onClick={r.retry}>
-            <ArrowClockwise size={24} aria-hidden /> {t('season.retry')}
+            <ArrowClockwise size={20} aria-hidden /> {t('season.retry')}
           </button>
         </>
       )}
+
       <div className="rotation-list" aria-live="polite">
         {r.strategies.map((s) => (
-          <RotationCard key={s.plan.id} s={s} weights={r.weights} climate={r.provenance} hazards={r.hazards} peers={r.strategies} salty={r.farm.soil.salty} />
+          <RotationCard
+            key={s.plan.id}
+            s={s}
+            weights={r.weights}
+            climate={r.provenance}
+            hazards={r.hazards}
+            peers={r.strategies}
+            salty={r.farm.soil.salty}
+          />
         ))}
       </div>
+
       {r.strategies.length > 0 && <ShareButton strategies={r.strategies} />}
     </section>
   );

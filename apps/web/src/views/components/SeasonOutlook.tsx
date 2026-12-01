@@ -6,7 +6,7 @@ import type { WindowDays } from '@/controllers/useSeasonVsNormal';
 import { ConfidenceMeter } from './ConfidenceMeter';
 import { SourceTag } from './SourceTag';
 
-/** Season Twins + Confidence Meter + Track Record. */
+/** Season Twins + Confidence Meter + Track Record, laid out horizontally on desktop for clean scanning. */
 export function SeasonOutlook({ days }: { days: WindowDays }) {
   const { t } = useTranslation();
   const o = useSeasonOutlook(days);
@@ -24,35 +24,40 @@ export function SeasonOutlook({ days }: { days: WindowDays }) {
         ))}
       </ul>
 
-      {o.outlooks.map(({ key, outlook, track, confidence }) => {
-        const unit = t('outlook.unit.' + key);
-        const fmt = (x: number) => (key === 'greenness' ? x.toFixed(2) : `${x.toFixed(key === 'tmaxMean' ? 1 : 0)} ${unit}`);
-        return (
-          <div key={key} className="outlook-item">
-            <h3>{t('outlook.outcome.' + key, { days: OUTLOOK_DAYS })}</h3>
-            {!outlook.informative ? (
-              <p className="small">{t('outlook.notInformative')}</p>
-            ) : (
-              <>
-                <p className="outlook-dir">{t('outlook.direction.' + outlook.direction, { what: t('outlook.what.' + key) })}</p>
-                <p className="small">
-                  {t('outlook.values', { values: outlook.values.map((v) => `${v.year}: ${fmt(v.value)}`).join(', '), normal: fmt(outlook.normal) })}
-                </p>
-                {confidence && <ConfidenceMeter confidence={confidence} />}
-                {track.n > 0 && (
-                  <p className="small track">
-                    <ClockCounterClockwise size={16} aria-hidden />{' '}
-                    {t('outlook.track', { n: track.n, hits: track.hits, rate: Math.round(track.hitRate * 100), base: Math.round(track.baselineRate * 100) })}
+      <div className="outlook-grid">
+        {o.outlooks.map(({ key, outlook, track, confidence }) => {
+          const unit = t('outlook.unit.' + key);
+          const fmt = (x: number) => (key === 'greenness' ? x.toFixed(2) : `${x.toFixed(key === 'tmaxMean' ? 1 : 0)} ${unit}`);
+          return (
+            <div key={key} className="outlook-item">
+              <h3>{t('outlook.outcome.' + key, { days: OUTLOOK_DAYS })}</h3>
+              {!outlook.informative ? (
+                <p className="small">{t('outlook.notInformative')}</p>
+              ) : (
+                <>
+                  <p className="outlook-dir">{t('outlook.direction.' + outlook.direction, { what: t('outlook.what.' + key) })}</p>
+                  <p className="small" style={{ margin: 0 }}>
+                    {t('outlook.values', { values: outlook.values.map((v) => `${v.year}: ${fmt(v.value)}`).join(', '), normal: fmt(outlook.normal) })}
                   </p>
-                )}
-              </>
-            )}
-          </div>
-        );
-      })}
+                  {confidence && <ConfidenceMeter confidence={confidence} />}
+                  {track.n > 0 && (
+                    <p className="small track">
+                      <ClockCounterClockwise size={15} aria-hidden />{' '}
+                      {t('outlook.track', { n: track.n, hits: track.hits, rate: Math.round(track.hitRate * 100), base: Math.round(track.baselineRate * 100) })}
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
       {!o.greenProvenance && <p className="small"><Leaf size={16} aria-hidden /> {t('outlook.greenNote')}</p>}
-      <SourceTag provenance={prov} />
-      {o.greenProvenance && <SourceTag provenance={o.greenProvenance} />}
+      <div className="fit-sources">
+        <SourceTag provenance={prov} />
+        {o.greenProvenance && <SourceTag provenance={o.greenProvenance} />}
+      </div>
     </section>
   );
 }

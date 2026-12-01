@@ -6,12 +6,10 @@ import type { StrategyView } from '@/controllers/useRotationComparison';
 import { monthName } from '@/views/format';
 import { useNoteText } from './NoteList';
 
-/** App link without any path, query or pin: the field location never leaves the phone in a shared message. */
 function appLink(): string {
   return window.location.origin + '/';
 }
 
-/** Short summary of the top-ranked rotation for WhatsApp. */
 export function useShareText(strategies: StrategyView[]): string | null {
   const { t } = useTranslation();
   const noteText = useNoteText();
@@ -26,7 +24,6 @@ export function useShareText(strategies: StrategyView[]): string | null {
         : top.waterPct >= 3
           ? t('share.waterMore', { pct: top.waterPct })
           : t('share.waterSame');
-  // main risk: canal turn too long first (farmer-specific), then the first engine risk that is not just "new crop"
   let risk: string | null = null;
   if (top.fit?.overMonths.length)
     risk = t('share.riskCanal', { days: top.fit.intervalDays, months: top.fit.overMonths.map((m) => monthName(m)).join(', ') });
@@ -44,7 +41,6 @@ export function useShareText(strategies: StrategyView[]): string | null {
   ].join('\n');
 }
 
-/** Web Share API (phone share sheet) with a wa.me fallback on desktop browsers. */
 export function ShareButton({ strategies }: { strategies: StrategyView[] }) {
   const { t } = useTranslation();
   const text = useShareText(strategies);
@@ -57,8 +53,7 @@ export function ShareButton({ strategies }: { strategies: StrategyView[] }) {
         await navigator.share({ title: 'Orbisol', text });
         return;
       } catch (e) {
-        if (e instanceof DOMException && e.name === 'AbortError') return; // farmer closed the share sheet
-        // any other failure (not allowed, not supported for this data): fall back to WhatsApp link
+        if (e instanceof DOMException && e.name === 'AbortError') return;
       }
     }
     const w = window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
@@ -66,10 +61,15 @@ export function ShareButton({ strategies }: { strategies: StrategyView[] }) {
   };
   return (
     <div className="card share-card">
-      <button type="button" className="btn btn-primary share-btn" onClick={() => void share()}>
-        <WhatsappLogo size={24} aria-hidden /> {t('share.button')}
-      </button>
-      <p className="small">{t('share.hint')}</p>
+      <div className="share-card-top">
+        <div>
+          <h3 style={{ marginBottom: 4 }}>{t('share.button')}</h3>
+          <p className="small">{t('share.hint')}</p>
+        </div>
+        <button type="button" className="btn share-btn" onClick={() => void share()}>
+          <WhatsappLogo size={20} weight="fill" aria-hidden /> {t('share.button')}
+        </button>
+      </div>
       <details className="share-preview">
         <summary>{t('share.preview')}</summary>
         <pre>{text}</pre>

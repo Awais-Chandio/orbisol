@@ -1,44 +1,95 @@
 /*
- * Orbisol design tokens - Space Apps 2026 brand palette.
- * Rules: text backgrounds only deep-blue / electric-blue / white; neon-yellow = accent only;
- * red = warnings only, always with text or icon. Contrast >= 4.5:1.
+ * Orbisol design tokens — Modern NASA Earth-Observation & Agronomy palette.
+ * Luminous light workspace canvas with Deep Space header/hero accents, crisp card elevation,
+ * accessible semantic badges (always paired with icon + text), contrast >= 4.5:1.
  * AI-assisted: drafted with Claude (Anthropic). See docs/ai-usage.md.
  */
 :root {
-  --c-deep-blue: #07173f;
-  --c-electric-blue: #0042a6;
-  --c-neon-blue: #0960e1;
+  /* Core Space Apps heritage tokens (preserved for SVG/charts compatibility) */
+  --c-deep-blue: #0b1b3a;
+  --c-electric-blue: #0b52c4;
+  --c-neon-blue: #1a6ef0;
   --c-blue-yonder: #2e96f5;
-  --c-rocket-red: #e43700;
-  --c-martian-red: #8e1100;
+  --c-rocket-red: #dc3812;
+  --c-martian-red: #b42318;
   --c-neon-yellow: #eafe07;
   --c-white: #ffffff;
 
-  /* semantic */
-  --bg: var(--c-deep-blue);
-  --bg-raised: var(--c-electric-blue);
-  --surface-light: var(--c-white);
-  --text: var(--c-white);
-  --text-on-light: var(--c-deep-blue);
-  --accent: var(--c-neon-yellow);
-  --info: var(--c-blue-yonder);
-  --warn-on-light: var(--c-martian-red);
-  --warn-on-dark: var(--c-rocket-red); /* large text / icons only on deep-blue */
+  /* Luminous workspace surface system */
+  --bg-page: #f2f6fb;
+  --bg-page-accent: #e8effa;
+  --surface: #ffffff;
+  --surface-subtle: #f7f9fd;
+  --surface-hover: #f0f5fc;
+  --surface-light: #ffffff;
 
-  --font-head: 'Fira Sans', system-ui, sans-serif;
-  --font-body: 'Overpass', system-ui, sans-serif;
+  /* Deep space surfaces (header, hero banner, dark callouts) */
+  --space-bg: #091734;
+  --space-bg-2: #0f2759;
+  --space-surface: rgba(255, 255, 255, 0.08);
+  --space-surface-hover: rgba(255, 255, 255, 0.14);
+  --space-border: rgba(255, 255, 255, 0.16);
+
+  /* Ink & borders */
+  --ink: #0f1f3d;
+  --ink-secondary: #334768;
+  --ink-muted: #556888;
+  --border: #dce5f2;
+  --border-strong: #bccbe2;
+
+  /* Semantic tokens */
+  --bg: var(--bg-page);
+  --bg-raised: var(--c-electric-blue);
+  --text: var(--ink);
+  --text-on-dark: #ffffff;
+  --text-on-dark-muted: #c8d9f4;
+  --text-on-light: var(--ink);
+  --accent: var(--c-neon-yellow);
+  --brand: #0b52c4;
+  --brand-hover: #083f9b;
+  --brand-soft: #eaf2ff;
+  --brand-border: #bdd4fb;
+  --info: var(--c-blue-yonder);
+
+  /* Status tones (always paired with icon + text) */
+  --ok: #147a3e;
+  --ok-soft: #eaf8ef;
+  --ok-border: #97ddb3;
+  --amber: #a84d06;
+  --amber-soft: #fef6e8;
+  --amber-border: #f3ce88;
+  --warn-on-light: #b42318;
+  --warn-on-dark: #ff6b4a;
+  --danger: #b42318;
+  --danger-soft: #fef1f0;
+  --danger-border: #f5b8b4;
+
+  /* Typography */
+  --font-head: 'Fira Sans', system-ui, -apple-system, sans-serif;
+  --font-body: 'Overpass', system-ui, -apple-system, sans-serif;
   --font-code: 'Fira Code', ui-monospace, monospace;
 
+  /* Spacing & sizing */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
+  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
-  --radius: 12px;
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
   --icon-sm: 16px;
   --icon-md: 24px;
   --icon-lg: 32px;
 
-  --gradient: linear-gradient(135deg, var(--c-electric-blue) 0%, var(--c-deep-blue) 100%);
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(9, 23, 52, 0.05);
+  --shadow-sm: 0 2px 8px rgba(9, 23, 52, 0.06), 0 1px 2px rgba(9, 23, 52, 0.04);
+  --shadow-md: 0 6px 20px rgba(9, 23, 52, 0.08), 0 2px 6px rgba(9, 23, 52, 0.04);
+  --shadow-lg: 0 14px 36px rgba(9, 23, 52, 0.14);
+
+  --gradient: linear-gradient(135deg, #0b2458 0%, #091734 100%);
+  --header-h: 64px;
 }

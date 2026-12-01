@@ -13,8 +13,8 @@ import { OrbitHero } from './OrbitHero';
 
 const FieldGlobe = lazy(() => import('./FieldGlobe'));
 
-const SIZE_SMALL = 160;
-const SIZE_LARGE = 200;
+const SIZE_SMALL = 96;
+const SIZE_LARGE = 128;
 const LARGE_QUERY = '(min-width: 900px)';
 
 function hasWebGL(): boolean {

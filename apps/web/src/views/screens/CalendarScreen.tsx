@@ -29,7 +29,6 @@ export function CalendarScreen() {
       </section>
     );
   const ex = r.strategies[0];
-  // First month that is bare for at least half its days (else the barest month): where the satellite map opens.
   const bareMonth =
     r.calendar.find((m) => m.bareDays >= 15)?.month ?? [...r.calendar].sort((a, b) => b.bareDays - a.bareDays)[0]?.month ?? 1;
   const farmerProv = { source: t('sources.farmer'), kind: 'farmer' as const, date: new Date().toISOString().slice(0, 10) };
@@ -37,90 +36,116 @@ export function CalendarScreen() {
 
   return (
     <section className="screen">
-      <h1>{t('calendar.title')}</h1>
-      {ex ? (
-        <PlainLine icon={Sun}>{t('plain.calendar', { total: ex.metrics.bareDays, hot: ex.metrics.bareHotDays })}</PlainLine>
-      ) : (
-        <p className="lead">{t('calendar.intro')}</p>
-      )}
-      <div className="screen-tools">
-        <ScienceToggle />
+      <div className="page-head">
+        <div className="page-head-text">
+          <h1>{t('calendar.title')}</h1>
+          {ex ? (
+            <PlainLine icon={Sun}>{t('plain.calendar', { total: ex.metrics.bareDays, hot: ex.metrics.bareHotDays })}</PlainLine>
+          ) : (
+            <p className="lead">{t('calendar.intro')}</p>
+          )}
+        </div>
+        <div className="screen-tools">
+          <ScienceToggle />
+        </div>
       </div>
+
       <CaseStudyNote />
       {r.isLoading && <p className="card light" role="status">{t('rotations.loading')}</p>}
+
       {ex && (
         <>
           <div className="calendar-top">
-          <div className="card light">
-            <h2>{ex.plan.slots.map((s) => t('crops.' + s.crop)).join(' → ')}</h2>
-            {ex.metrics.bare.map((b) => (
-              <p key={b.start} className="bare-span">
-                <strong>{t('calendar.bareSpan', { from: formatMonthDay(doyToMd(b.start)), to: formatMonthDay(doyToMd(b.end)), days: b.days })}</strong>
+            <div className="calendar-side">
+              <div className="card light">
+                <h2>{ex.plan.slots.map((s) => t('crops.' + s.crop)).join(' → ')}</h2>
+                {ex.metrics.bare.map((b) => (
+                  <p key={b.start} className="bare-span">
+                    <strong>{t('calendar.bareSpan', { from: formatMonthDay(doyToMd(b.start)), to: formatMonthDay(doyToMd(b.end)), days: b.days })}</strong>
+                  </p>
+                ))}
+                {ex.metrics.bareHotDays > 0 && (
+                  <p className="warn-line">
+                    <Warning size={20} weight="fill" aria-hidden />
+                    {t('calendar.bareHot', { days: ex.metrics.bareHotDays })}
+                  </p>
+                )}
+                <p style={{ marginTop: 10 }}>
+                  <SourceTag provenance={farmerProv} />
+                </p>
+                <Link to={`/field?layer=ndvi&month=${bareMonth}`} className="btn btn-primary btn-small map-link">
+                  <MapTrifold size={18} aria-hidden /> {t('calendar.mapLink', { month: monthName(bareMonth, 'long') })}
+                </Link>
+              </div>
+
+              <Science>
+                <TerrainCard />
+              </Science>
+            </div>
+
+            <Science className="card light">
+              <h2>{t('timeline.title')}</h2>
+              <TimelineSwitcher
+                strategies={r.strategies}
+                hazards={r.hazards}
+                ndvi={g.monthly}
+                ndviProvenance={g.provenance}
+                ndviGap={!g.isLoading && inCaseStudy(r.pin)}
+              />
+              <p className="small" style={{ marginTop: 12, marginBottom: 0 }}>
+                <JudgmentFlag reason={t('calendar.judgment')} />
               </p>
-            ))}
-            {ex.metrics.bareHotDays > 0 && (
-              <p className="warn-line">
-                <Warning size={24} aria-hidden />
-                {t('calendar.bareHot', { days: ex.metrics.bareHotDays })}
-              </p>
-            )}
-            <p><SourceTag provenance={farmerProv} /></p>
-            <Link to={`/field?layer=ndvi&month=${bareMonth}`} className="btn btn-secondary btn-small map-link">
-              <MapTrifold size={20} aria-hidden /> {t('calendar.mapLink', { month: monthName(bareMonth, 'long') })}
-            </Link>
+            </Science>
           </div>
 
-          <Science className="card light">
-            <h2>{t('timeline.title')}</h2>
-            <TimelineSwitcher strategies={r.strategies} hazards={r.hazards} ndvi={g.monthly} ndviProvenance={g.provenance} ndviGap={!g.isLoading && inCaseStudy(r.pin)} />
-          </Science>
-          </div>
-
-          <p className="small"><JudgmentFlag reason={t('calendar.judgment')} /></p>
           <Science>
-          <details className="disclosure month-details">
-          <summary>{t('calendar.monthDetails')}</summary>
-          <ol className="month-list">
-            {r.calendar.map((m) => (
-              <li key={m.month} className={'month-row' + (m.bareDays >= 15 ? ' is-bare' : '')}>
-                <span className="month-name">{monthName(m.month, 'long')}</span>
-                <div className="month-body">
-                  {m.crops.length > 0 ? (
-                    m.crops.map((c) => (
-                      <p key={c.crop} className="month-crop">
-                        <Plant size={16} aria-hidden /> <strong>{t('crops.' + c.crop)}</strong>: {t('stages.' + c.stage)}
-                      </p>
-                    ))
-                  ) : null}
-                  {m.bareDays > 0 && <p className="month-bare">{t('calendar.bareMonth', { days: m.bareDays })}</p>}
-                  {m.hazards.length > 0 && (
-                    <p className="month-hz">
-                      {m.hazards.map((h) => {
-                        const I = HZ[h];
-                        return (
-                          <span key={h} className="hz-chip">
-                            <I size={16} aria-hidden /> {t('hazards.' + h)}
-                          </span>
-                        );
-                      })}
-                    </p>
-                  )}
-                  {m.vulnerable.map((v) => (
-                    <p key={v.crop + v.hazard} className="warn-line">
-                      <Warning size={16} aria-hidden />
-                      {t('calendar.sensitive', { crop: t('crops.' + v.crop), hazard: t('hazards.' + v.hazard).toLowerCase() })}
-                    </p>
-                  ))}
-                </div>
-              </li>
-            ))}
-          </ol>
-          </details>
-          <p className="small">{t('calendar.climateSource')} {climateProv && <SourceTag provenance={climateProv} />}</p>
-          {r.hazards && r.hazards.frost.length === 0 && (
-            <p className="small">{t(r.hazards.heavyRain.length === 0 ? 'calendar.noHazards' : 'calendar.noFrost')}</p>
-          )}
-          <TerrainCard />
+            <details className="disclosure month-details" open>
+              <summary>{t('calendar.monthDetails')}</summary>
+              <ol className="month-list">
+                {r.calendar.map((m) => (
+                  <li key={m.month} className={'month-row' + (m.bareDays >= 15 ? ' is-bare' : '')}>
+                    <span className="month-name">{monthName(m.month, 'long')}</span>
+                    <div className="month-body">
+                      {m.crops.length > 0
+                        ? m.crops.map((c) => (
+                            <p key={c.crop} className="month-crop">
+                              <Plant size={15} aria-hidden /> <strong>{t('crops.' + c.crop)}</strong>: {t('stages.' + c.stage)}
+                            </p>
+                          ))
+                        : null}
+                      {m.bareDays > 0 && <p className="month-bare">{t('calendar.bareMonth', { days: m.bareDays })}</p>}
+                      {m.hazards.length > 0 && (
+                        <p className="month-hz">
+                          {m.hazards.map((h) => {
+                            const I = HZ[h];
+                            return (
+                              <span key={h} className="hz-chip">
+                                <I size={14} aria-hidden /> {t('hazards.' + h)}
+                              </span>
+                            );
+                          })}
+                        </p>
+                      )}
+                      {m.vulnerable.map((v) => (
+                        <p key={v.crop + v.hazard} className="warn-line" style={{ fontSize: '0.8rem', padding: '5px 8px' }}>
+                          <Warning size={15} aria-hidden />
+                          {t('calendar.sensitive', { crop: t('crops.' + v.crop), hazard: t('hazards.' + v.hazard).toLowerCase() })}
+                        </p>
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </details>
+
+            <div className="card light" style={{ padding: '12px 16px' }}>
+              <p className="small" style={{ margin: 0 }}>
+                {t('calendar.climateSource')} {climateProv && <SourceTag provenance={climateProv} />}
+                {r.hazards && r.hazards.frost.length === 0 && (
+                  <> · {t(r.hazards.heavyRain.length === 0 ? 'calendar.noHazards' : 'calendar.noFrost')}</>
+                )}
+              </p>
+            </div>
           </Science>
         </>
       )}

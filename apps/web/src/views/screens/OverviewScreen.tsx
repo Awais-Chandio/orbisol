@@ -23,18 +23,40 @@ import { barePlain, heatPlain, seasonPlain, span, waterPlain } from '@/views/pla
 
 const SEASON_DAYS = 90;
 
-/**
- * Farmer layer: icon + one plain sentence, with the exact number beside it.
- * Science layer (under "Show the science"): how the number was worked out.
- */
-function InsightCard({ to, icon: I, label, plain, exact, science, badge, tour }: { to: string; icon: Icon; label: string; plain: ReactNode; exact?: ReactNode; science?: ReactNode; badge?: ReactNode; tour?: string }) {
+type Tone = 'amber' | 'ok' | 'blue' | 'red';
+
+function InsightCard({
+  to,
+  icon: I,
+  tone,
+  label,
+  plain,
+  exact,
+  science,
+  badge,
+  tour,
+}: {
+  to: string;
+  icon: Icon;
+  tone: Tone;
+  label: string;
+  plain: ReactNode;
+  exact?: ReactNode;
+  science?: ReactNode;
+  badge?: ReactNode;
+  tour?: string;
+}) {
   const { t } = useTranslation();
   return (
-    <Link to={to} className="card light insight-card" data-tour={tour}>
-      <span className="insight-label">{label}</span>
+    <Link to={to} className={`card light insight-card tone-${tone}`} data-tour={tour}>
+      <div className="insight-top">
+        <span className="insight-label">{label}</span>
+        <span className="insight-icon-badge" aria-hidden>
+          <I size={22} weight="duotone" />
+        </span>
+      </div>
       {badge}
       <span className="insight-plain">
-        <I size={32} weight="duotone" aria-hidden />
         <span>{plain}</span>
       </span>
       {exact && <span className="insight-exact">{exact}</span>}
@@ -44,13 +66,13 @@ function InsightCard({ to, icon: I, label, plain, exact, science, badge, tour }:
         </Science>
       )}
       <span className="insight-more">
-        {t('overview.details')} <ArrowRight size={16} aria-hidden />
+        {t('overview.details')} <ArrowRight size={15} aria-hidden />
       </span>
     </Link>
   );
 }
 
-/** "Your field at a glance": four plain-word insights, each linking to its detail screen. */
+/** "Your field at a glance": executive dashboard of plain-word insights + crop-year & climate visuals. */
 export function OverviewScreen() {
   const { t } = useTranslation();
   const r = useRotationComparison();
@@ -76,13 +98,11 @@ export function OverviewScreen() {
   const hot = ind('hotDays');
   const rain = ind('rainTotal');
   const fmt0 = (x: number | undefined) => (x === undefined || !Number.isFinite(x) ? '–' : Math.abs(x) < 10 ? x.toFixed(1).replace(/\.0$/, '') : String(Math.round(x)));
-  // Twins outlook with a confidence level: greenness first when the satellite file is there.
   const tw = o?.outlooks.find((x) => x.confidence);
   const h245 = heat?.range.ssp245.change ?? null;
   const h585 = heat?.range.ssp585?.change ?? null;
   const bestCrops = best ? best.plan.slots.map((x) => t('crops.' + x.crop)).join(' → ') : '';
 
-  // The four farmer-layer sentences, in card order (also read aloud by "Listen").
   const plainBare = ex ? barePlain(t, ex.metrics.bareHotDays) : null;
   const plainBest = best && ex ? (ex.rank === 1 ? t('plain.existingFirst') : waterPlain(t, best.waterPct, bestCrops)) : null;
   const plainSeason = s.comparison ? seasonPlain(t, hot?.tercile ?? null, rain?.tercile ?? null) : null;
@@ -91,20 +111,31 @@ export function OverviewScreen() {
 
   return (
     <section className="screen">
-      <h1>{t('overview.title')}</h1>
-      <ClimateStripes className="stripes-wide" />
-      <p className="lead">{t('overview.intro')}</p>
-      {r.pin.label && <p className="small">{r.pin.label}</p>}
-      <div className="screen-tools">
-        <ListenButton sentences={sentences} />
-        <ScienceToggle />
-        <Link to="/report" className="btn btn-secondary report-link"><Printer size={20} aria-hidden /> {t('report.button')}</Link>
+      <div className="page-head">
+        <div className="page-head-text">
+          <h1>{t('overview.title')}</h1>
+          <p className="lead">{t('overview.intro')}</p>
+        </div>
+        <div className="screen-tools">
+          <ListenButton sentences={sentences} />
+          <ScienceToggle />
+          <Link to="/report" className="btn btn-secondary report-link">
+            <Printer size={18} aria-hidden /> {t('report.button')}
+          </Link>
+        </div>
       </div>
 
-      <div className="insight-grid">
+      {r.farm.soil.salty === true && r.strategies.length > 0 && (
+        <Link to="/rotations" className="salt-overview">
+          <PlainLine icon={Warning}>{saltOverview(t, r.strategies.flatMap((x) => x.plan.slots.map((y) => y.crop)))}</PlainLine>
+        </Link>
+      )}
+
+      <div className={'insight-grid' + (!here ? ' is-three' : '')}>
         <InsightCard
           to="/calendar"
           tour="overview-bare"
+          tone="amber"
           icon={Sun}
           label={t('overview.bare.label')}
           plain={plainBare ?? loading}
@@ -113,6 +144,7 @@ export function OverviewScreen() {
 
         <InsightCard
           to="/rotations"
+          tone="ok"
           icon={Drop}
           label={t('overview.best.label')}
           plain={plainBest ?? loading}
@@ -130,6 +162,7 @@ export function OverviewScreen() {
 
         <InsightCard
           to="/season"
+          tone="blue"
           icon={CloudSun}
           label={t('overview.season.label', { days: SEASON_DAYS })}
           plain={plainSeason ?? (s.isError ? t('season.error') : loading)}
@@ -146,65 +179,72 @@ export function OverviewScreen() {
         />
 
         {here && (
-        <InsightCard
-          to="/season#heat-2050"
-          badge={<CaseStudyBadge />}
-          icon={ThermometerHot}
-          label={heat ? t('overview.heat.label', { from: heat.future.from, to: heat.future.to }) : t('overview.heat.labelPlain')}
-          plain={plainHeat ?? (heatLoading ? loading : t('overview.heat.none'))}
-          exact={
-            h245 &&
-            (Math.round(h245[0]) === Math.round(h245[1]) ? (
-              <Trans i18nKey="overview.heat.valueOne" values={{ v: Math.round(h245[0]) }} components={{ n: <CountUp /> }} />
-            ) : (
-              <Trans i18nKey="overview.heat.valueRange" values={{ lo: Math.round(h245[0]), hi: Math.round(h245[1]) }} components={{ n: <CountUp /> }} />
-            ))
-          }
-          science={
-            heat &&
-            h245 && (
-              <>
-                {t('overview.heat.text')}
-                {h585 && <> {t('overview.heat.high', { v: span(h585) })}</>}
-              </>
-            )
-          }
-        />
+          <InsightCard
+            to="/season#heat-2050"
+            tone="red"
+            badge={<CaseStudyBadge />}
+            icon={ThermometerHot}
+            label={heat ? t('overview.heat.label', { from: heat.future.from, to: heat.future.to }) : t('overview.heat.labelPlain')}
+            plain={plainHeat ?? (heatLoading ? loading : t('overview.heat.none'))}
+            exact={
+              h245 &&
+              (Math.round(h245[0]) === Math.round(h245[1]) ? (
+                <Trans i18nKey="overview.heat.valueOne" values={{ v: Math.round(h245[0]) }} components={{ n: <CountUp /> }} />
+              ) : (
+                <Trans i18nKey="overview.heat.valueRange" values={{ lo: Math.round(h245[0]), hi: Math.round(h245[1]) }} components={{ n: <CountUp /> }} />
+              ))
+            }
+            science={
+              heat &&
+              h245 && (
+                <>
+                  {t('overview.heat.text')}
+                  {h585 && <> {t('overview.heat.high', { v: span(h585) })}</>}
+                </>
+              )
+            }
+          />
         )}
       </div>
-      <CaseStudyNote />
 
-      {r.farm.soil.salty === true && r.strategies.length > 0 && (
-        <Link to="/rotations" className="salt-overview">
-          <PlainLine icon={Warning}>{saltOverview(t, r.strategies.flatMap((x) => x.plan.slots.map((y) => y.crop)))}</PlainLine>
-        </Link>
-      )}
+      <CaseStudyNote />
 
       <Science className="overview-lower">
         {ex && (
           <div className="card light overview-timeline">
             <h2>{t('timeline.title')}</h2>
-            <TimelineSwitcher strategies={r.strategies} hazards={r.hazards} ndvi={g.monthly} ndviProvenance={g.provenance} ndviGap={!g.isLoading && inCaseStudy(r.pin)} />
+            <TimelineSwitcher
+              strategies={r.strategies}
+              hazards={r.hazards}
+              ndvi={g.monthly}
+              ndviProvenance={g.provenance}
+              ndviGap={!g.isLoading && inCaseStudy(r.pin)}
+            />
             <Link to="/calendar" className="insight-more">
-              {t('overview.calendarLink')} <ArrowRight size={16} aria-hidden />
+              {t('overview.calendarLink')} <ArrowRight size={15} aria-hidden />
             </Link>
           </div>
         )}
 
-        {tw && tw.confidence && (
-          <Link to="/season#twins-h" className="card light insight-card confidence-card">
-            <span className="insight-label">{t('overview.twins.label', { days: OUTLOOK_DAYS })}</span>
-            <span className="insight-text">{t('outlook.direction.' + tw.outlook.direction, { what: t('outlook.what.' + tw.key) })}</span>
-            <ConfidenceMeter confidence={tw.confidence} factors={false} />
-            <span className="insight-more">
-              {t('overview.twins.why')} <ArrowRight size={16} aria-hidden />
-            </span>
-          </Link>
-        )}
+        <div className="overview-side-stack">
+          {tw && tw.confidence && (
+            <Link to="/season#twins-h" className="card light insight-card tone-blue confidence-card">
+              <span className="insight-label">{t('overview.twins.label', { days: OUTLOOK_DAYS })}</span>
+              <span className="insight-plain" style={{ fontSize: '0.98rem' }}>
+                {t('outlook.direction.' + tw.outlook.direction, { what: t('outlook.what.' + tw.key) })}
+              </span>
+              <ConfidenceMeter confidence={tw.confidence} factors={false} />
+              <span className="insight-more">
+                {t('overview.twins.why')} <ArrowRight size={15} aria-hidden />
+              </span>
+            </Link>
+          )}
+          <ClimateStripes />
+        </div>
       </Science>
 
       <p className="overview-judgment">
-        <Handshake size={24} aria-hidden /> {t('overview.judgment')}
+        <Handshake size={20} aria-hidden /> {t('overview.judgment')}
       </p>
     </section>
   );

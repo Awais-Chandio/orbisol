@@ -1,4 +1,5 @@
 /* AI-assisted: drafted with Claude (Anthropic). See docs/ai-usage.md. */
+import { BookOpen, Clock, Planet } from '@phosphor-icons/react';
 import { useTranslation } from 'react-i18next';
 import { SourceTag } from '@/views/components/SourceTag';
 import { JudgmentFlag } from '@/views/components/JudgmentFlag';
@@ -59,38 +60,69 @@ export function AboutScreen() {
   const { t } = useTranslation();
   return (
     <section className="screen screen-narrow">
-      <h1>{t('about.title')}</h1>
-      <p className="lead">{t('about.what')}</p>
-      <p className="small">{t('about.event')}</p>
+      <div className="card card-dark">
+        <h1 style={{ color: 'var(--text-on-dark)', marginBottom: 8 }}>{t('about.title')}</h1>
+        <p className="lead" style={{ color: 'var(--text-on-dark-muted)' }}>{t('about.what')}</p>
+        <p className="small" style={{ marginBottom: 0 }}>{t('about.event')}</p>
+      </div>
 
-      <h2>{t('about.kindsTitle')}</h2>
-      <ul className="plain-list">
-        <li><SourceTag provenance={{ source: 'NASA MODIS Terra NDVI', kind: 'satellite', date: '2026-10-16' }} /></li>
-        <li><SourceTag provenance={{ source: 'NASA POWER', kind: 'model', date: '2026-11-10' }} /></li>
-        <li><SourceTag provenance={{ source: 'FAO-56', kind: 'reference', date: '1998' }} /></li>
-        <li><SourceTag provenance={{ source: 'Your canal turn', kind: 'farmer', date: '2026-11-14' }} /></li>
-      </ul>
-      <p><JudgmentFlag reason="sowing dates, local pests and market prices" /></p>
+      <div className="card light">
+        <h2>{t('about.kindsTitle')}</h2>
+        <ul className="plain-list">
+          <li><SourceTag provenance={{ source: 'NASA MODIS Terra NDVI', kind: 'satellite', date: '2026-10-16' }} /></li>
+          <li><SourceTag provenance={{ source: 'NASA POWER', kind: 'model', date: '2026-11-10' }} /></li>
+          <li><SourceTag provenance={{ source: 'FAO-56', kind: 'reference', date: '1998' }} /></li>
+          <li><SourceTag provenance={{ source: 'Your canal turn', kind: 'farmer', date: '2026-11-14' }} /></li>
+        </ul>
+        <p style={{ marginBottom: 0 }}><JudgmentFlag reason="sowing dates, local pests and market prices" /></p>
+      </div>
 
-      <h2>{t('about.credits')}</h2>
-      <h3>{t('about.nasaData')}</h3>
-      <CreditList items={NASA_CREDITS} />
-      <h3>{t('about.references')}</h3>
-      <CreditList items={REFERENCE_CREDITS} />
-      <h3>{t('about.planned')}</h3>
-      <p className="small">{t('about.plannedHint')}</p>
-      <CreditList items={PLANNED} />
-      <p className="geonames-credit">
-        Place names:{' '}
-        <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a>,{' '}
-        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
-      </p>
-      <p className="small">{t('about.osm')}</p>
-      <p className="small">
-        <a href="https://showyourstripes.info/" target="_blank" rel="noreferrer">#ShowYourStripes</a>: {t('about.stripesCredit')}
-      </p>
-      <p className="small">{t('about.noLogos')}</p>
-      <p className="small">{t('about.ai')}</p>
+      <div className="about-grid">
+        <div className="card light">
+          <div className="card-section-head">
+            <h2 className="card-section-title">
+              <span className="card-section-icon"><Planet size={19} weight="duotone" aria-hidden /></span>
+              {t('about.nasaData')}
+            </h2>
+          </div>
+          <CreditList items={NASA_CREDITS} />
+        </div>
+
+        <div className="card light">
+          <div className="card-section-head">
+            <h2 className="card-section-title">
+              <span className="card-section-icon"><Clock size={19} weight="duotone" aria-hidden /></span>
+              {t('about.planned')}
+            </h2>
+          </div>
+          <p className="small">{t('about.plannedHint')}</p>
+          <CreditList items={PLANNED} />
+        </div>
+      </div>
+
+      <div className="card light">
+        <div className="card-section-head">
+          <h2 className="card-section-title">
+            <span className="card-section-icon"><BookOpen size={19} weight="duotone" aria-hidden /></span>
+            {t('about.references')}
+          </h2>
+        </div>
+        <CreditList items={REFERENCE_CREDITS} />
+      </div>
+
+      <div className="card light">
+        <p className="geonames-credit">
+          Place names:{' '}
+          <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a>,{' '}
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
+        </p>
+        <p className="small">{t('about.osm')}</p>
+        <p className="small">
+          <a href="https://showyourstripes.info/" target="_blank" rel="noreferrer">#ShowYourStripes</a>: {t('about.stripesCredit')}
+        </p>
+        <p className="small">{t('about.noLogos')}</p>
+        <p className="small" style={{ marginBottom: 0 }}>{t('about.ai')}</p>
+      </div>
     </section>
   );
 }
